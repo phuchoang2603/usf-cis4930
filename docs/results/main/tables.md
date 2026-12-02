@@ -1,6 +1,47 @@
 # Results
 
-Latency ratio = method modeled latency ÷ `M2 tuned greedy` modeled latency on the same graph (below 1 is better). Spread is the interquartile range. Cap = 8 evaluator calls per op. Modeled latency, not hardware time.
+Latency ratio = method modeled latency ÷ `M2 tuned greedy` modeled latency on the same graph (below 1 is better). Spread is the interquartile range. Cap = 8 evaluator calls per op unless a method sets its own. Modeled latency, not hardware time.
+
+## Latency ÷ M0 default
+
+Median, interquartile range and geometric mean of modeled latency ÷ `M0 default` on the same graph, and total evaluator calls ÷ total ops. The `official` rows are the report's Table 3.
+
+| Split | Method | Runs | Median | Spread | Geomean | Calls/op |
+| --- | --- | --- | --- | --- | --- | --- |
+| official | M0 default | 19 | 1.000 | 1.000–1.000 | 1.000 | 0.02 |
+| official | M1 random search | 19 × 3 | 1.000 | 0.891–1.000 | 0.926 | 8.00 |
+| official | M2 tuned greedy | 19 | 0.855 | 0.722–0.939 | 0.829 | 2.41 |
+| official | M2 greedy at 1x cap | 19 | 0.900 | 0.857–0.970 | 0.897 | 0.95 |
+| official | M4 transferable RL | 19 × 3 | 0.874 | 0.750–0.939 | 0.839 | 0.66 |
+| official | M4-GO | 19 × 3 | 0.886 | 0.806–0.962 | 0.852 | 0.53 |
+| official | M5 beam | 19 | 0.908 | 0.750–0.982 | 0.835 | 0.91 |
+| official | M5 + MatMul chains | 19 | 0.853 | 0.694–0.954 | 0.793 | 0.88 |
+| official | M5 original, uncapped (reference) | 19 | 0.927 | 0.750–0.982 | 0.838 | 12.00 |
+| official | Upper bound (10x cap) | 19 | 0.855 | 0.701–0.939 | 0.826 | 79.22 |
+| test | M0 default | 100 | 1.000 | 1.000–1.000 | 1.000 | 0.02 |
+| test | M1 random search | 100 × 3 | 0.940 | 0.783–1.000 | 0.873 | 8.00 |
+| test | M2 tuned greedy | 100 | 0.804 | 0.672–0.928 | 0.767 | 2.32 |
+| test | M4 transferable RL | 100 × 3 | 0.839 | 0.684–0.937 | 0.780 | 0.59 |
+| test | M4-GO | 100 × 3 | 0.829 | 0.695–0.931 | 0.782 | 0.51 |
+| test | M5 beam | 100 | 0.934 | 0.820–0.985 | 0.851 | 0.81 |
+| test | M5 + MatMul chains | 100 | 0.877 | 0.726–0.945 | 0.804 | 0.87 |
+| test | Upper bound (10x cap) | 100 | 0.804 | 0.672–0.928 | 0.767 | 79.20 |
+| transfer | M0 default | 100 | 1.000 | 1.000–1.000 | 1.000 | 0.02 |
+| transfer | M1 random search | 100 × 3 | 1.000 | 0.764–1.000 | 0.847 | 8.00 |
+| transfer | M2 tuned greedy | 100 | 0.864 | 0.667–0.950 | 0.769 | 1.94 |
+| transfer | M4 transferable RL | 100 × 3 | 0.880 | 0.737–0.966 | 0.789 | 0.58 |
+| transfer | M4-GO | 100 × 3 | 0.878 | 0.716–0.962 | 0.787 | 0.51 |
+| transfer | M5 beam | 100 | 0.943 | 0.684–0.998 | 0.752 | 0.70 |
+| transfer | M5 + MatMul chains | 100 | 0.850 | 0.613–0.992 | 0.719 | 0.73 |
+| transfer | Upper bound (10x cap) | 100 | 0.859 | 0.667–0.950 | 0.767 | 79.49 |
+| hardware | M0 default | 100 | 1.000 | 1.000–1.000 | 1.000 | 0.02 |
+| hardware | M1 random search | 100 × 3 | 1.000 | 0.905–1.000 | 0.924 | 8.00 |
+| hardware | M2 tuned greedy | 100 | 0.843 | 0.564–0.916 | 0.706 | 2.59 |
+| hardware | M4 transferable RL | 100 × 3 | 0.854 | 0.564–0.931 | 0.720 | 0.67 |
+| hardware | M4-GO | 100 × 3 | 0.860 | 0.566–0.963 | 0.732 | 0.64 |
+| hardware | M5 beam | 100 | 0.991 | 0.566–1.000 | 0.765 | 1.00 |
+| hardware | M5 + MatMul chains | 100 | 0.920 | 0.625–0.971 | 0.770 | 1.49 |
+| hardware | Upper bound (10x cap) | 100 | 0.843 | 0.564–0.916 | 0.703 | 79.16 |
 
 ## Main comparison
 
@@ -18,10 +59,15 @@ Latency ratio = method modeled latency ÷ `M2 tuned greedy` modeled latency on t
 | M2 tuned greedy | official | 19 | 1 | 100% | 1.000 | 1.000–1.000 | 114 | 0 | 81.7 |
 | M2 tuned greedy | test | 100 | 1 | 100% | 1.000 | 1.000–1.000 | 77 | 0 | 21.8 |
 | M2 tuned greedy | transfer | 100 | 1 | 100% | 1.000 | 1.000–1.000 | 70 | 0 | 36.8 |
+| M2 greedy at 1x cap | official | 19 | 1 | 100% | 1.031 | 1.000–1.103 | 50 | 0 | 67.8 |
 | M4 transferable RL | hardware | 100 | 3 | 100% | 1.000 | 1.000–1.015 | 23.5 | 0 | 25.8 |
 | M4 transferable RL | official | 19 | 3 | 100% | 1.000 | 1.000–1.009 | 29 | 0 | 37.3 |
 | M4 transferable RL | test | 100 | 3 | 100% | 1.000 | 1.000–1.000 | 20 | 0 | 24.9 |
 | M4 transferable RL | transfer | 100 | 3 | 100% | 1.000 | 1.000–1.006 | 19 | 0 | 23.8 |
+| M4-GO | hardware | 100 | 3 | 100% | 1.000 | 1.000–1.016 | 18 | 0 | 17.1 |
+| M4-GO | official | 19 | 3 | 100% | 1.000 | 1.000–1.014 | 21 | 0 | 39.3 |
+| M4-GO | test | 100 | 3 | 100% | 1.000 | 1.000–1.000 | 16 | 0 | 16.7 |
+| M4-GO | transfer | 100 | 3 | 100% | 1.000 | 1.000–1.001 | 19 | 0 | 16.4 |
 | M5 beam | hardware | 100 | 1 | 100% | 1.069 | 1.000–1.144 | 13 | 0 | 8.3 |
 | M5 beam | official | 19 | 1 | 100% | 1.031 | 0.905–1.091 | 37 | 0 | 17.0 |
 | M5 beam | test | 100 | 1 | 100% | 1.087 | 0.982–1.244 | 16.5 | 0 | 6.3 |
@@ -61,6 +107,7 @@ Latency ratio = method modeled latency ÷ `M2 tuned greedy` modeled latency on t
 | M2 tuned greedy | family | official | 19 | 1.000 | 1.000–1.000 |
 | M2 tuned greedy | family | pointwise_dag | 50 | 1.000 | 1.000–1.000 |
 | M2 tuned greedy | family | residual_mlp | 50 | 1.000 | 1.000–1.000 |
+| M2 greedy at 1x cap | family | official | 19 | 1.031 | 1.000–1.103 |
 | M4 transferable RL | family | attention | 150 | 1.000 | 1.000–1.010 |
 | M4 transferable RL | family | fanout | 150 | 1.000 | 1.000–1.015 |
 | M4 transferable RL | family | gated_mlp | 150 | 1.000 | 1.000–1.000 |
@@ -68,6 +115,13 @@ Latency ratio = method modeled latency ÷ `M2 tuned greedy` modeled latency on t
 | M4 transferable RL | family | official | 57 | 1.000 | 1.000–1.009 |
 | M4 transferable RL | family | pointwise_dag | 150 | 1.000 | 1.000–1.000 |
 | M4 transferable RL | family | residual_mlp | 150 | 1.000 | 1.000–1.010 |
+| M4-GO | family | attention | 150 | 1.000 | 1.000–1.008 |
+| M4-GO | family | fanout | 150 | 1.000 | 1.000–1.006 |
+| M4-GO | family | gated_mlp | 150 | 1.000 | 1.000–1.000 |
+| M4-GO | family | mixed | 150 | 1.000 | 1.000–1.001 |
+| M4-GO | family | official | 57 | 1.000 | 1.000–1.014 |
+| M4-GO | family | pointwise_dag | 150 | 1.000 | 1.000–1.000 |
+| M4-GO | family | residual_mlp | 150 | 1.000 | 1.000–1.008 |
 | M5 beam | family | attention | 50 | 1.024 | 0.973–1.088 |
 | M5 beam | family | fanout | 50 | 1.010 | 0.938–1.190 |
 | M5 beam | family | gated_mlp | 50 | 1.176 | 1.055–1.502 |
@@ -99,9 +153,15 @@ Latency ratio = method modeled latency ÷ `M2 tuned greedy` modeled latency on t
 | M2 tuned greedy | size | large | 103 | 1.000 | 1.000–1.000 |
 | M2 tuned greedy | size | medium | 99 | 1.000 | 1.000–1.000 |
 | M2 tuned greedy | size | small | 117 | 1.000 | 1.000–1.000 |
+| M2 greedy at 1x cap | size | large | 7 | 1.020 | 1.000–1.031 |
+| M2 greedy at 1x cap | size | medium | 6 | 1.061 | 1.000–1.162 |
+| M2 greedy at 1x cap | size | small | 6 | 1.165 | 1.056–1.288 |
 | M4 transferable RL | size | large | 309 | 1.000 | 1.000–1.003 |
 | M4 transferable RL | size | medium | 297 | 1.000 | 1.000–1.006 |
 | M4 transferable RL | size | small | 351 | 1.000 | 1.000–1.016 |
+| M4-GO | size | large | 309 | 1.000 | 1.000–1.001 |
+| M4-GO | size | medium | 297 | 1.000 | 1.000–1.007 |
+| M4-GO | size | small | 351 | 1.000 | 1.000–1.013 |
 | M5 beam | size | large | 103 | 1.027 | 1.003–1.076 |
 | M5 beam | size | medium | 99 | 1.074 | 0.992–1.172 |
 | M5 beam | size | small | 117 | 1.080 | 0.966–1.189 |
@@ -126,10 +186,15 @@ Latency ratio = method modeled latency ÷ `M2 tuned greedy` modeled latency on t
 | M2 tuned greedy | split | official | 19 | 1.000 | 1.000–1.000 |
 | M2 tuned greedy | split | test | 100 | 1.000 | 1.000–1.000 |
 | M2 tuned greedy | split | transfer | 100 | 1.000 | 1.000–1.000 |
+| M2 greedy at 1x cap | split | official | 19 | 1.031 | 1.000–1.103 |
 | M4 transferable RL | split | hardware | 300 | 1.000 | 1.000–1.015 |
 | M4 transferable RL | split | official | 57 | 1.000 | 1.000–1.009 |
 | M4 transferable RL | split | test | 300 | 1.000 | 1.000–1.000 |
 | M4 transferable RL | split | transfer | 300 | 1.000 | 1.000–1.006 |
+| M4-GO | split | hardware | 300 | 1.000 | 1.000–1.016 |
+| M4-GO | split | official | 57 | 1.000 | 1.000–1.014 |
+| M4-GO | split | test | 300 | 1.000 | 1.000–1.000 |
+| M4-GO | split | transfer | 300 | 1.000 | 1.000–1.001 |
 | M5 beam | split | hardware | 100 | 1.069 | 1.000–1.144 |
 | M5 beam | split | official | 19 | 1.031 | 0.905–1.091 |
 | M5 beam | split | test | 100 | 1.087 | 0.982–1.244 |
@@ -151,7 +216,9 @@ Latency ratio = method modeled latency ÷ `M2 tuned greedy` modeled latency on t
 | M0 default | transfer | transfer/00085.json | pointwise_dag | 5 | 1.46 | 6.000 |
 | M1 random search | test | test/00064.json | residual_mlp | 98 | 0.66 | 3.820 |
 | M2 tuned greedy | official | benchmarks/mlsys-2026-2.json | official | 5 | 1.64 | 1.000 |
+| M2 greedy at 1x cap | official | benchmarks/mlsys-2026-11.json | official | 26 | 3.50 | 1.338 |
 | M4 transferable RL | transfer | transfer/00097.json | pointwise_dag | 4 | 5.24 | 2.395 |
+| M4-GO | transfer | transfer/00097.json | pointwise_dag | 4 | 5.24 | 2.395 |
 | M5 beam | test | test/00064.json | residual_mlp | 98 | 0.66 | 3.182 |
 | M5 + MatMul chains | test | test/00064.json | residual_mlp | 98 | 0.66 | 2.777 |
 | M5 original, uncapped (reference) | official | benchmarks/mlsys-2026-11.json | official | 26 | 3.50 | 1.328 |

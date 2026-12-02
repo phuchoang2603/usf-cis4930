@@ -26,7 +26,7 @@ pinned evaluator, not hardware time.
 | M2 | Bounded joint greedy (fusion + tiles), shortlist tuned on validation | non-ML, **main baseline** | [scheduling/greedy.py](scheduling/greedy.py) | [docs/results/m2](docs/results/m2/README.md) |
 | M4 | Transferable REINFORCE policy (actor-critic MLP), trained once, run frozen | **ML, ours** | [rl_scheduler/](rl_scheduler/README.md) | [docs/results/m4](docs/results/m4/README.md) |
 | M5 | Port of the Track A winner's beam search, plus its MatMul-chain move | non-ML, contest winner | [scheduling/beam.py](scheduling/beam.py) | [docs/results/m5](docs/results/m5/README.md) |
-| — | Upper bound: M1's search at 10× the cap | reference | [scheduling/random_search.py](scheduling/random_search.py) | [docs/results/m1](docs/results/m1/README.md) |
+| — | Upper bound: greedy at every shortlist size, then mutation search, at 10× the cap | reference | [scheduling/random_search.py](scheduling/random_search.py) | [docs/results/m1](docs/results/m1/README.md) |
 
 M3 (per-graph REINFORCE) was descoped; its early per-benchmark version is in
 [notebooks/rl_per_benchmark_experiment.ipynb](notebooks/rl_per_benchmark_experiment.ipynb).
@@ -63,11 +63,14 @@ bash scripts/reproduce.sh
 It builds the evaluator if needed, generates the frozen dataset, runs every method in
 [experiments/main.json](experiments/main.json) on `official`, `test`, `transfer` and `hardware`, and
 writes `build/results/results.jsonl` (one row per graph × method × seed) and `build/results/tables.md`.
+The `official` rows of its "Latency ÷ M0 default" section are the report's Table 3. The oracle row
+(exhaustive search on ≤ 8-op graphs) comes from
+[docs/results/m4/optimality_gap.txt](docs/results/m4/optimality_gap.txt).
 A full sequential run takes about 3 hours on one core, almost all of it M1 and the 10× upper bound;
 the runner resumes, so an interrupted run picks up where it stopped.
 
-The committed run is in [docs/results/main/](docs/results/main/) (3,528 rows, all valid, no method
-over the cap). To re-render its tables from the committed rows in seconds:
+The committed run is in [docs/results/main/](docs/results/main/) (4,504 rows, all valid, no method
+over its cap). To re-render its tables from the committed rows in seconds:
 
 ```sh
 bash scripts/reproduce.sh docs/results/main
@@ -89,7 +92,9 @@ worst graph per method are in [docs/results/main/tables.md](docs/results/main/ta
 | M0 default | 1.000 | 1.000 | 1.000 | 1.000 | 0.02 |
 | M1 random search | 0.926 | 0.847 | 0.924 | 0.873 | 8.00 |
 | M2 tuned greedy | 0.829 | 0.769 | 0.706 | 0.767 | 2.41 |
-| **M4 transferable RL (ours)** | 0.839 | 0.789 | 0.720 | 0.780 | **0.66** |
+| M2 greedy at 1× cap | 0.897 | — | — | — | 0.95 |
+| **M4 transferable RL (ours)** | 0.839 | 0.789 | 0.720 | 0.780 | 0.66 |
+| M4-GO (graph encoder) | 0.852 | 0.787 | 0.732 | 0.782 | **0.53** |
 | M5 beam | 0.835 | 0.752 | 0.765 | 0.851 | 0.91 |
 | M5 + MatMul chains | **0.793** | **0.719** | 0.770 | 0.804 | 0.88 |
 | M5 original, uncapped (reference) | 0.838 | — | — | — | 12.00 |
