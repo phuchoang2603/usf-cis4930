@@ -145,7 +145,7 @@ not committed.
 | Hoang Nam Tran | [@hoangnam310](https://github.com/hoangnam310) | Shared scheduling interface, moves and counter (#6); M2 greedy and gain attribution (#15, taken over from Binh); M4 transferable RL, ablations and large-graph check (#6) |
 | Xuan Phuc Hoang | [@phuchoang2603](https://github.com/phuchoang2603) | Evaluator setup and validation; synthetic generator and frozen splits (#5, #18); experiment runner and main results table (#10, #11) |
 | Hai Binh Tran | [@binh0401](https://github.com/binh0401) | Evaluator verification (#4); M5 port of the contest winner's beam search, sanity check and tuning (#24) |
-| Quynh Giang Ho | [@Shepe1304](https://github.com/Shepe1304) | M0 default and M1 random search, greedy tuning, upper-bound reference (#7, #16) |
+| Quynh Giang Ho | [@Shepe1304](https://github.com/Shepe1304) | M1 random search: implementation, tuning on the validation graphs and released benchmarks, and held-out runs; upper-bound reference at 10× the cap; M0 default; greedy tuning (#7, #16, PR #27) |
 
 All four wrote the report and presentation (#19). Numbers are GitHub issues in this repository.
 
