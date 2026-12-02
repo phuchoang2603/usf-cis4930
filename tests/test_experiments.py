@@ -28,7 +28,7 @@ def broken(problem, cap, seed):
 class ExperimentTests(unittest.TestCase):
     def config(self, root, **overrides):
         config = dict(dataset=str(root / "dataset"), splits=["official", "test", "transfer", "hardware"], calls_per_op=20,
-                      reference="M0", methods=[dict(name="M0", method="default", seeds=[0]),
+                      reference="M0", normalize="M0", methods=[dict(name="M0", method="default", seeds=[0]),
                                                dict(name="halved", method="halved", seeds=[0, 1]),
                                                dict(name="broken", method="broken", seeds=[0])])
         path = root / "config.json"
@@ -58,6 +58,8 @@ class ExperimentTests(unittest.TestCase):
                              [f"benchmarks/mlsys-2026-{n}.json" for n in RELEASED_BENCHMARKS])
             tables = render(rows, config)
             self.assertIn("| M0 | test | 4 | 1 | 100% | 1.000 |", tables)
+            self.assertIn("| test | M0 | 4 | 1.000 | 1.000–1.000 | 1.000 |", tables)
+            self.assertRegex(tables, r"\| test \| halved \| 4 × 2 \| [\d.]+ \| [\d.–]+ \| [\d.]+ \| [\d.]+ \|")
             self.assertIn("| broken | test | 4 | 1 | 0% | — |", tables)
             self.assertRegex(tables, r"\| halved \| test \| 4 \| 2 \| 100% \| [\d.]+ \| [\d.–]+ \| \d+ \| 8 \|")
 
@@ -102,10 +104,12 @@ class ExperimentTests(unittest.TestCase):
             root = Path(temporary)
             write_dataset(root / "dataset", 3, COUNTS)
             config = self.config(root, methods=[dict(name="M0", method="default", seeds=[0]),
-                                                dict(name="ref", method="halved", seeds=[0], splits=["official"])])
+                                                dict(name="ref", method="halved", seeds=[0], splits=["official"],
+                                                     calls_per_op=1)])
             rows = run(config, root / "results")
             self.assertEqual({row["split"] for row in rows if row["method"] == "ref"}, {"official"})
             self.assertEqual(sum(row["method"] == "ref" for row in rows), 19)
+            self.assertTrue(all(row["cap"] == row["operations"] * (1 if row["method"] == "ref" else 20) for row in rows))
             self.assertEqual(sum(row["method"] == "M0" for row in rows), 19 + 12)
             with self.assertRaisesRegex(ValueError, "method splits"):
                 self.config(root, methods=[dict(name="M0", method="default", seeds=[0], splits=["train"])])

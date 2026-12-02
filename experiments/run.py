@@ -18,8 +18,9 @@ def load_config(path):
         raise ValueError(f"experiments must not report on training or tuning splits: {sorted(leaked)}")
     if unknown := {m["method"] for m in config["methods"]} - set(METHODS):
         raise ValueError(f"unknown methods: {sorted(unknown)}")
-    if config["reference"] not in {m["name"] for m in config["methods"]}:
-        raise ValueError(f"reference {config['reference']!r} is not a configured method")
+    for field in ("reference", "normalize"):
+        if config[field] not in {m["name"] for m in config["methods"]}:
+            raise ValueError(f"{field} {config[field]!r} is not a configured method")
     if empty := [m["name"] for m in config["methods"] if not m["seeds"]]:
         raise ValueError(f"methods without seeds: {empty}")
     # A method may run on only some of the config's splits (e.g. a reference row).
@@ -63,10 +64,10 @@ def run(config, output):
             for path, family, problem in problems(dataset, split):
                 operations = len(problem["op_types"])
                 pressure = memory_pressure(problem)
-                cap = config["calls_per_op"] * operations
                 for method in config["methods"]:
                     if split not in method.get("splits", config["splits"]):
                         continue
+                    cap = method.get("calls_per_op", config["calls_per_op"]) * operations
                     for seed in method["seeds"]:
                         row = dict(split=split, path=path, method=method["name"], seed=seed)
                         if _key(row) in done:

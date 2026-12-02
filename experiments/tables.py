@@ -1,15 +1,16 @@
 from collections import defaultdict
-from statistics import median, quantiles
+from math import exp, log
+from statistics import fmean, median, quantiles
 
 
-def _ratios(rows, reference):
+def _ratios(rows, reference, key):
     by_graph = defaultdict(list)
     for row in rows:
         if row["method"] == reference and row["valid"]:
             by_graph[row["split"], row["path"]].append(row["latency"])
     for row in rows:
         base = by_graph.get((row["split"], row["path"]))
-        row["ratio"] = row["latency"] / median(base) if row["valid"] and base else None
+        row[key] = row["latency"] / median(base) if row["valid"] and base else None
     return rows
 
 
@@ -38,10 +39,22 @@ def _summary(rows):
 
 
 def render(rows, config):
-    reference = config["reference"]
-    rows = _ratios(rows, reference)
+    reference, normalize = config["reference"], config["normalize"]
+    rows = _ratios(_ratios(rows, reference, "ratio"), normalize, "normalized")
     order = {method["name"]: index for index, method in enumerate(config["methods"])}
     by_method = lambda item: (order[item[0][0]], *map(str, item[0][1:]))
+    splits = {split: index for index, split in enumerate(config["splits"])}
+
+    normalized = []
+    for (split, method), group in sorted(_groups(rows, "split", "method"),
+                                         key=lambda item: (splits[item[0][0]], order[item[0][1]])):
+        values = [row["normalized"] for row in group if row["normalized"] is not None]
+        seeds = len({row["seed"] for row in group})
+        graphs = len({row["path"] for row in group})
+        normalized.append([split, method, f"{graphs} × {seeds}" if seeds > 1 else graphs,
+                           f"{median(values):.3f}" if values else "—", _spread(values),
+                           f"{exp(fmean(map(log, values))):.3f}" if values else "—",
+                           f"{sum(row['calls'] for row in group) / sum(row['operations'] for row in group):.2f}"])
 
     main = []
     for (method, split), group in sorted(_groups(rows, "method", "split"), key=by_method):
@@ -79,7 +92,12 @@ def render(rows, config):
     return "\n\n".join([
         f"# Results\n\nLatency ratio = method modeled latency ÷ `{reference}` modeled latency on the same "
         "graph (below 1 is better). Spread is the interquartile range. Cap = "
-        f"{config['calls_per_op']} evaluator calls per op. Modeled latency, not hardware time.",
+        f"{config['calls_per_op']} evaluator calls per op unless a method sets its own. Modeled latency, "
+        "not hardware time.",
+        f"## Latency ÷ {normalize}",
+        f"Median, interquartile range and geometric mean of modeled latency ÷ `{normalize}` on the same graph, "
+        "and total evaluator calls ÷ total ops. The `official` rows are the report's Table 3.",
+        _table(["Split", "Method", "Runs", "Median", "Spread", "Geomean", "Calls/op"], normalized),
         "## Main comparison",
         _table(["Method", "Split", "Graphs", "Seeds", "Valid", "Median ratio", "Spread", "Median calls",
                 "Over cap", "Median wall ms"], main),
